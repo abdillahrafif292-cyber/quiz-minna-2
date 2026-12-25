@@ -52,6 +52,7 @@ button.sec{background:#fff;color:#f59e0b;border:2px solid #f59e0b}
 <div class="jp" id="soalJp"></div>
 <p style="text-align:center">Artinya apa?</p>
 <div id="opsi"></div>
+<p id="fb"></p><button id="next" class="hide" onclick="nextQ()">Soal Berikutnya ➜</button>
 <div id="ketikBox" class="hide">
 <input id="ketikInput" placeholder="Ketik jawaban di sini..." style="width:100%;padding:16px;border-radius:14px;border:2px solid #E5E7EB;font-size:17px;margin:10px 0">
 <button onclick="cekKetik()" style="width:100%;padding:14px;border:none;border-radius:14px;background:#EA580C;color:#fff;font-size:16px;font-weight:800">Cek Jawaban ➜</button>
@@ -127,10 +128,16 @@ document.getElementById("opsi").innerHTML=opsi.map(o=>`<button class="opt" oncli
 }
 function jawab(p){
 let cur=soal[idx];
-if(p===cur.id){benar++;skor+=10}else{salah++;salahList.push(cur)}
-document.getElementById("skorT").innerText=skor;document.getElementById("benarT").innerText=benar;document.getElementById("salahT").innerText=salah;
-idx++;tampil();
+let btns=[...document.querySelectorAll('.opt')];
+btns.forEach(b=>b.disabled=true);
+let bener=btns.find(x=>x.textContent.trim()==cur.id);
+let dipilih=btns.find(x=>x.textContent.trim()==p);
+if(p===cur.id){benar++;skor+=10;document.getElementById('fb').textContent='✅ BENAR!';}else{salah++;document.getElementById('fb').textContent='❌ SALAH! Yang benar: '+cur.id;if(dipilih)dipilih.classList.add('wrong');}
+if(bener)bener.classList.add('correct');
+document.getElementById('skorT').innerText='Skor: '+skor+' | ✅ '+benar+' ❌ '+salah;
+document.getElementById('next').classList.remove('hide');
 }
+function nextQ(){idx++;document.getElementById('fb').textContent='';document.getElementById('next').classList.add('hide');tampil();}
 function selesai(){
 document.getElementById("quiz").classList.add("hide");document.getElementById("hasil").classList.remove("hide");
 document.getElementById("hasilT").innerText="Skor Kamu: "+skor+" / "+(soal.length*10);

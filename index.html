@@ -13,7 +13,7 @@ h1{text-align:center;margin:4px 0} .sub{text-align:center;color:#6b7280;margin:0
 .babgrid input{display:none}.babgrid label.on{background:#f59e0b;color:#fff}
 button{width:100%;padding:14px;border:none;border-radius:12px;background:#f59e0b;color:#fff;font-size:17px;font-weight:800;cursor:pointer;margin-top:10px}
 button.sec{background:#fff;color:#f59e0b;border:2px solid #f59e0b}
-.opt{width:100%;padding:14px;margin:8px 0;background:#fff7ed;border:2px solid #fde68a;border-radius:12px;font-size:17px;cursor:pointer;text-align:left}
+.opt{width:100%;padding:14px;margin:8px 0;background:#fff7ed;border:2px solid #fde68a;border-radius:12px;font-size:17px;cursor:pointer;text-align:left;color:#222}
 .opt:hover{border-color:#f59e0b}.jp{font-size:32px;font-weight:900;text-align:center;margin:10px 0}
 .meta{text-align:center;color:#6b7280}.bar{height:10px;background:#eee;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#f59e0b;width:0%}
 .hide{display:none}.big{font-size:22px;text-align:center;font-weight:800}
@@ -32,6 +32,11 @@ button.sec{background:#fff;color:#f59e0b;border:2px solid #f59e0b}
 <p id="infoBab" style="text-align:center">Belum ada bab dipilih</p>
 <p><b>2. Jumlah Soal:</b></p>
 <select id="jml" style="width:100%;padding:12px;border-radius:10px;font-size:16px"><option value="10">10 Soal</option><option value="20" selected>20 Soal</option><option value="30">30 Soal</option><option value="9999">SEMUA KOTOBA yang dipilih</option></select>
+<p><b>3. Pilih Cara Menjawab:</b></p>
+<div style="display:flex;gap:8px">
+<button id="caraPilihan" onclick="setCara('pilihan')" style="flex:1;padding:10px;border-radius:12px;border:2px solid #F59E0B;background:#FEF3C7;font-weight:700">✅ Pilihan Ganda</button>
+<button id="caraKetik" onclick="setCara('ketik')" style="flex:1;padding:10px;border-radius:12px;border:2px solid #ddd;background:#fff;font-weight:700">⌨️ Ketik Jawaban</button>
+</div>
 <button onclick="mulai()">▶ MULAI QUIZ</button>
 <p style="text-align:center;font-size:13px;color:#888">Total kotoba di database: <span id="totalK"></span> kata</p>
 </div>
@@ -43,6 +48,10 @@ button.sec{background:#fff;color:#f59e0b;border:2px solid #f59e0b}
 <div class="jp" id="soalJp"></div>
 <p style="text-align:center">Artinya apa?</p>
 <div id="opsi"></div>
+<div id="ketikBox" class="hide">
+<input id="ketikInput" placeholder="Ketik jawaban di sini..." style="width:100%;padding:16px;border-radius:14px;border:2px solid #E5E7EB;font-size:17px;margin:10px 0">
+<button onclick="cekKetik()" style="width:100%;padding:14px;border:none;border-radius:14px;background:#EA580C;color:#fff;font-size:16px;font-weight:800">Cek Jawaban ➜</button>
+</div>
 <button class="sec" onclick="keMenu()">⬅ Kembali ke Menu</button>
 </div>
 
@@ -102,7 +111,8 @@ tampil();
 }
 function tampil(){
 if(idx>=soal.length){selesai();return}
-let cur=soal[idx];let semua=Object.values(DATA).flat();
+let cur=soal[idx];
+document.getElementById('opsi').style.display=cara==='pilihan'?'block':'none';document.getElementById('ketikBox').classList.toggle('hide',cara!=='ketik');document.getElementById('ketikInput').value='';let semua=Object.values(DATA).flat();
 let pengecoh=shuffle(semua.filter(x=>x[1]!==cur.id)).slice(0,1)[0][1];
 let opsi=shuffle([cur.id,pengecoh]);
 document.getElementById("prog").innerText="Soal "+(idx+1)+"/"+soal.length;
@@ -123,6 +133,9 @@ document.getElementById("hasilT").innerText="Skor Kamu: "+skor+" / "+(soal.lengt
 document.getElementById("hasilD").innerText="Benar: "+benar+" • Salah: "+salah+" dari "+soal.length+" soal";
 document.getElementById("salahList").innerHTML=salahList.length?"<b>Yang masih salah, hafalin lagi:</b><br>"+salahList.map(s=>`• ${s.jp} = ${s.id} <small>(Bab ${s.bab})</small>`).join("<br>"):"<b>PERFECT! 💯 Semua benar!</b>";
 }
+let cara='pilihan';
+function setCara(m){cara=m;document.getElementById('caraPilihan').style.background=m==='pilihan'?'#FEF3C7':'#fff';document.getElementById('caraKetik').style.background=m==='ketik'?'#FEF3C7':'#fff';}
+function cekKetik(){let cur=soal[idx];let v=document.getElementById('ketikInput').value.trim().toLowerCase();let bener=cur.id.toLowerCase();if(v===bener){jawab(cur.id);}else{jawab('___SALAH___');}}
 function keMenu(){document.getElementById("quiz").classList.add("hide");document.getElementById("hasil").classList.add("hide");document.getElementById("menu").classList.remove("hide")}
 </script>
 </body>
